@@ -1,0 +1,14 @@
+@"
+target/
+.idea/
+*.iml
+*.jfr
+*.nvim.log
+nvim.log
+LISEZ-MOI.md
+.DS_Store
+.vscode/
+.classpath
+.project
+.settings/
+"@ | Set-Content -Encoding UTF8 .gitignore
