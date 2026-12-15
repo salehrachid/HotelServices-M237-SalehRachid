@@ -1,46 +1,51 @@
 package ma.est.hotelservices.modele;
 
+import static ma.est.hotelservices.DonneesTest.date;
+import static ma.est.hotelservices.DonneesTest.demande;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
-import java.time.LocalDate;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class DemandeTest {
 
-    // Cas 1 : arrivee == null
     @Test
+    @DisplayName("Une arrivée nulle rend les dates invalides")
     void arriveeNulleDoitRendreLesDatesInvalides() {
-        Demande demande = new Demande(null, LocalDate.of(2027, 6, 10), 2);
+        Demande demande = new Demande(null, date(10), 2);
 
-        assertFalse(demande.datesValides());
+        boolean resultat = demande.datesValides();
+
+        assertFalse(resultat);
     }
 
-    // Cas 2 : depart == null
     @Test
+    @DisplayName("Un départ nul rend les dates invalides")
     void departNulDoitRendreLesDatesInvalides() {
-        Demande demande = new Demande(LocalDate.of(2027, 6, 8), null, 2);
+        Demande demande = new Demande(date(8), null, 2);
 
-        assertFalse(demande.datesValides());
+        boolean resultat = demande.datesValides();
+
+        assertFalse(resultat);
     }
 
-    // Cas 3 : arrivee == depart (0 nuit)
     @Test
+    @DisplayName("Arrivée égale au départ (0 nuit) : dates invalides")
     void arriveeEgaleDepartDoitRendreLesDatesInvalides() {
         Demande demande = demande(10, 10, 2);
 
-        assertFalse(demande.datesValides());
+        boolean resultat = demande.datesValides();
+
+        assertFalse(resultat);
     }
 
-    // Cas 4 : arrivee apres depart (dates inversees)
     @Test
+    @DisplayName("Arrivée après le départ (dates inversées) : dates invalides")
     void arriveeApresDepartDoitRendreLesDatesInvalides() {
         Demande demande = demande(12, 10, 2);
 
-        assertFalse(demande.datesValides());
-    }
+        boolean resultat = demande.datesValides();
 
-    private Demande demande(int jourArrivee, int jourDepart, int personnes) {
-        return new Demande(LocalDate.of(2027, 6, jourArrivee),
-                LocalDate.of(2027, 6, jourDepart), personnes);
+        assertFalse(resultat);
     }
 }

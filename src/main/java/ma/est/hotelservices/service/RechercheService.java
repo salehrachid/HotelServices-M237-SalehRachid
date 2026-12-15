@@ -1,7 +1,6 @@
 package ma.est.hotelservices.service;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import ma.est.hotelservices.modele.Chambre;
 import ma.est.hotelservices.modele.Demande;
@@ -10,25 +9,39 @@ import ma.est.hotelservices.modele.Reservation;
 /** Recherche les chambres qui satisfont une demande. */
 public class RechercheService {
 
+    /**
+     * Retourne les chambres disponibles pour la demande.
+     *
+     * <p>Une liste de chambres nulle, un service de disponibilité nul, une
+     * demande nulle ou des dates invalides donnent une liste vide.
+     *
+     * @param chambres les chambres à examiner
+     * @param demande la demande de séjour
+     * @param reservations les réservations existantes
+     * @param disponibiliteService le service qui décide de la disponibilité
+     * @return la liste des chambres disponibles (jamais {@code null})
+     */
     public List<Chambre> rechercher(List<Chambre> chambres, Demande demande,
                                     List<Reservation> reservations,
                                     DisponibiliteService disponibiliteService) {
         List<Chambre> resultat = new ArrayList<>();
-        if (chambres == null || disponibiliteService == null) {
+        if (!parametresUtilisables(chambres, demande, disponibiliteService)) {
             return resultat;
         }
-        if (demande == null || !demande.datesValides()) {   // <-- ADD THIS
-            return resultat;
-        }
-
-        // Ce commentaire pédagogique volontairement long permet d'observer une règle de longueur de ligne dans le rapport Checkstyle sans modifier le comportement du service.
         for (Chambre chambre : chambres) {
-            if (disponibiliteService.disponible(chambre, demande, reservations))
+            if (disponibiliteService.disponible(chambre, demande, reservations)) {
                 resultat.add(chambre);
+            }
         }
         return resultat;
     }
 
+    /**
+     * Convertit un texte en capacité entière.
+     *
+     * @param texte le texte à convertir
+     * @return la capacité, ou 0 si le texte n'est pas un entier
+     */
     public int convertirCapacite(String texte) {
         try {
             return Integer.parseInt(texte);
@@ -36,5 +49,13 @@ public class RechercheService {
             e.printStackTrace();
             return 0;
         }
+    }
+
+    private boolean parametresUtilisables(List<Chambre> chambres, Demande demande,
+                                          DisponibiliteService disponibiliteService) {
+        return chambres != null
+                && disponibiliteService != null
+                && demande != null
+                && demande.datesValides();
     }
 }
