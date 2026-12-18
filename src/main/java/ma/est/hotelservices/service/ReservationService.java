@@ -15,12 +15,27 @@ public class ReservationService {
     private final NotificationService notificationService;
     private int prochainNumero = 1;
 
+    /**
+     * Crée le service de réservation.
+     *
+     * @param disponibiliteService le service qui décide de la disponibilité
+     * @param notificationService le service qui enregistre les notifications
+     */
     public ReservationService(DisponibiliteService disponibiliteService,
                               NotificationService notificationService) {
         this.disponibiliteService = disponibiliteService;
         this.notificationService = notificationService;
     }
 
+    /**
+     * Crée une réservation si la chambre est disponible.
+     *
+     * @param chambre la chambre demandée
+     * @param demande la demande de séjour
+     * @param idClient l'identifiant du client (obligatoire)
+     * @return la réservation créée, ou {@code null} si la chambre est indisponible
+     * @throws IllegalArgumentException si l'identifiant du client est nul ou vide
+     */
     public Reservation reserver(Chambre chambre, Demande demande, String idClient) {
         if (idClient == null || idClient.isBlank()) {
             throw new IllegalArgumentException("Le client générique est obligatoire.");
@@ -38,6 +53,15 @@ public class ReservationService {
         return reservation;
     }
 
+    /**
+     * Consulte une réservation.
+     *
+     * @param idReservation l'identifiant de la réservation
+     * @param idActeur l'identifiant de la personne qui consulte
+     * @param reception {@code true} si l'acteur appartient à la réception
+     * @return la réservation, ou {@code null} si elle est introuvable ou
+     *         si l'acteur n'y a pas droit
+     */
     public Reservation consulter(String idReservation, String idActeur,
                                  boolean reception) {
         Reservation reservation = trouver(idReservation);
@@ -50,6 +74,14 @@ public class ReservationService {
         return reservation;
     }
 
+    /**
+     * Annule une réservation et prévient le client concerné.
+     *
+     * @param idReservation l'identifiant de la réservation
+     * @param idActeur l'identifiant de la personne qui annule
+     * @param reception {@code true} si l'acteur appartient à la réception
+     * @return {@code true} si l'annulation a eu lieu, {@code false} sinon
+     */
     public boolean annuler(String idReservation, String idActeur, boolean reception) {
         Reservation reservation = trouver(idReservation);
         if (reservation == null) {
@@ -63,20 +95,23 @@ public class ReservationService {
         }
 
         reservation.annuler();
-        notificationService.simuler(idActeur, "Réservation annulée : " + idReservation);
+        notificationService.simuler(reservation.getIdClient(),
+                "Réservation annulée : " + idReservation);
         return true;
     }
 
+    /**
+     * Retourne les réservations enregistrées.
+     *
+     * @return une vue non modifiable des réservations
+     */
     public List<Reservation> getReservations() {
         return Collections.unmodifiableList(reservations);
     }
 
     private Reservation trouver(String idReservation) {
-        if (reservations.size() == 0) {
-            return null;
-        }
         for (Reservation reservation : reservations) {
-            if (reservation.getId() == idReservation) {
+            if (reservation.getId().equals(idReservation)) {
                 return reservation;
             }
         }
